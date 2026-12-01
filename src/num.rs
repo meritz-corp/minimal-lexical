@@ -150,13 +150,15 @@ pub trait Float:
     unsafe fn pow_fast_path(exponent: usize) -> Self;
 
     /// Returns true if the float is a denormal.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn is_denormal(self) -> bool {
         self.to_bits() & Self::EXPONENT_MASK == 0
     }
 
     /// Get exponent component from the float.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn exponent(self) -> i32 {
         if self.is_denormal() {
             return Self::DENORMAL_EXPONENT;
@@ -168,7 +170,8 @@ pub trait Float:
     }
 
     /// Get mantissa (significand) component from float.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn mantissa(self) -> u64 {
         let bits = self.to_bits();
         let s = bits & Self::MANTISSA_MASK;
@@ -210,19 +213,22 @@ impl Float for f32 {
         return powf(10.0f32, exponent as f32);
     }
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn from_u64(u: u64) -> f32 {
         u as _
     }
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn from_bits(u: u64) -> f32 {
         // Constant is `u32::MAX` for older Rustc versions.
         debug_assert!(u <= 0xffff_ffff);
         f32::from_bits(u as u32)
     }
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn to_bits(self) -> u64 {
         f32::to_bits(self) as u64
     }
@@ -258,17 +264,20 @@ impl Float for f64 {
         return powd(10.0f64, exponent as f64);
     }
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn from_u64(u: u64) -> f64 {
         u as _
     }
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn from_bits(u: u64) -> f64 {
         f64::from_bits(u)
     }
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn to_bits(self) -> u64 {
         f64::to_bits(self)
     }

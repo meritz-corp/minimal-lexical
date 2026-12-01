@@ -13,7 +13,7 @@ use crate::num::Float;
 ///
 /// Shifts the significant digits into place, adjusts the exponent,
 /// so it can be easily converted to a native float.
-#[cfg_attr(not(feature = "compact"), inline)]
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn round<F, Cb>(fp: &mut ExtendedFloat, cb: Cb)
 where
     F: Float,
@@ -73,7 +73,7 @@ where
 ///     1. is_odd
 ///     1. is_halfway
 ///     1. is_above
-#[cfg_attr(not(feature = "compact"), inline)]
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn round_nearest_tie_even<Cb>(fp: &mut ExtendedFloat, shift: i32, cb: Cb)
 where
     // is_odd, is_halfway, is_above
@@ -120,7 +120,7 @@ where
 }
 
 /// Round our significant digits into place, truncating them.
-#[cfg_attr(not(feature = "compact"), inline)]
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn round_down(fp: &mut ExtendedFloat, shift: i32) {
     // Might have a shift greater than 64 if we have an error.
     fp.mant = match shift == 64 {

@@ -12,7 +12,7 @@ use crate::number::Number;
 use crate::table::{LARGEST_POWER_OF_FIVE, POWER_OF_FIVE_128, SMALLEST_POWER_OF_FIVE};
 
 /// Ensure truncation of digits doesn't affect our computation, by doing 2 passes.
-#[inline]
+#[inline(always)]
 pub fn lemire<F: Float>(num: &Number) -> ExtendedFloat {
     // If significant digits were truncated, then we can have rounding error
     // only if `mantissa + 1` produces a different result. We also avoid
@@ -45,6 +45,7 @@ pub fn lemire<F: Float>(num: &Number) -> ExtendedFloat {
 /// at a Gigabyte per Second" in section 5, "Fast Algorithm", and
 /// section 6, "Exact Numbers And Ties", available online:
 /// <https://arxiv.org/abs/2101.11408.pdf>.
+#[inline(always)]
 pub fn compute_float<F: Float>(q: i32, mut w: u64) -> ExtendedFloat {
     let fp_zero = ExtendedFloat {
         mant: 0,
@@ -149,7 +150,7 @@ pub fn compute_float<F: Float>(q: i32, mut w: u64) -> ExtendedFloat {
 /// Fallback algorithm to calculate the non-rounded representation.
 /// This calculates the extended representation, and then normalizes
 /// the resulting representation, so the high bit is set.
-#[inline]
+#[inline(always)]
 pub fn compute_error<F: Float>(q: i32, mut w: u64) -> ExtendedFloat {
     let lz = w.leading_zeros() as i32;
     w <<= lz;
@@ -158,7 +159,7 @@ pub fn compute_error<F: Float>(q: i32, mut w: u64) -> ExtendedFloat {
 }
 
 /// Compute the error from a mantissa scaled to the exponent.
-#[inline]
+#[inline(always)]
 pub fn compute_error_scaled<F: Float>(q: i32, mut w: u64, lz: i32) -> ExtendedFloat {
     // Want to normalize the float, but this is faster than ctlz on most architectures.
     let hilz = (w >> 63) as i32 ^ 1;
@@ -175,12 +176,12 @@ pub fn compute_error_scaled<F: Float>(q: i32, mut w: u64, lz: i32) -> ExtendedFl
 /// This uses a pre-computed integer approximation for
 /// log2(10), where 217706 / 2^16 is accurate for the
 /// entire range of non-finite decimal exponents.
-#[inline]
+#[inline(always)]
 fn power(q: i32) -> i32 {
     (q.wrapping_mul(152_170 + 65536) >> 16) + 63
 }
 
-#[inline]
+#[inline(always)]
 fn full_multiplication(a: u64, b: u64) -> (u64, u64) {
     let r = (a as u128) * (b as u128);
     (r as u64, (r >> 64) as u64)
@@ -189,6 +190,7 @@ fn full_multiplication(a: u64, b: u64) -> (u64, u64) {
 // This will compute or rather approximate w * 5**q and return a pair of 64-bit words
 // approximating the result, with the "high" part corresponding to the most significant
 // bits and the low part corresponding to the least significant bits.
+#[inline(always)]
 fn compute_product_approx(q: i32, w: u64, precision: usize) -> (u64, u64) {
     debug_assert!(q >= SMALLEST_POWER_OF_FIVE);
     debug_assert!(q <= LARGEST_POWER_OF_FIVE);

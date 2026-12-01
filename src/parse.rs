@@ -17,7 +17,8 @@ use crate::slow::slow;
 ///
 /// * `integer`     - Slice containing the integer digits.
 /// * `fraction`    - Slice containing the fraction digits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 fn parse_number_fast<'a, Iter1, Iter2>(
     integer: Iter1,
     fraction: Iter2,
@@ -54,7 +55,8 @@ where
 ///
 /// * `integer`     - Slice containing the integer digits.
 /// * `fraction`    - Slice containing the fraction digits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 fn parse_number<'a, Iter1, Iter2>(mut integer: Iter1, mut fraction: Iter2, exponent: i32) -> Number
 where
     Iter1: Iterator<Item = &'a u8> + Clone,
@@ -143,6 +145,7 @@ where
 ///
 /// We cannot efficiently remove trailing zeros while only accepting a
 /// forward iterator.
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn parse_float<'a, F, Iter1, Iter2>(integer: Iter1, fraction: Iter2, exponent: i32) -> F
 where
     F: Float,
@@ -172,7 +175,8 @@ where
 
 /// Wrapper for different moderate-path algorithms.
 /// A return exponent of `-1` indicates an invalid value.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn moderate_path<F: Float>(num: &Number) -> ExtendedFloat {
     #[cfg(not(feature = "compact"))]
     return lemire::<F>(num);
@@ -185,7 +189,8 @@ pub fn moderate_path<F: Float>(num: &Number) -> ExtendedFloat {
 ///
 /// This is needed to ensure when adjusting the exponent relative to
 /// the mantissa we do not overflow for comically-long exponents.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 // NOTE: legacy numeric constants stable in Rust 1.43.0
 #[allow(deprecated)]
 fn into_i32(value: usize) -> i32 {
@@ -197,7 +202,8 @@ fn into_i32(value: usize) -> i32 {
 }
 
 // Add digit to mantissa.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn add_digit(value: u64, digit: u8) -> Option<u64> {
     value.checked_mul(10)?.checked_add(digit as u64)
 }

@@ -18,7 +18,8 @@ pub struct StackVec {
 #[allow(clippy::new_without_default)]
 impl StackVec {
     /// Construct an empty vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub const fn new() -> Self {
         Self {
             length: 0,
@@ -27,7 +28,8 @@ impl StackVec {
     }
 
     /// Construct a vector from an existing slice.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_from(x: &[bigint::Limb]) -> Option<Self> {
         let mut vec = Self::new();
         vec.try_extend(x)?;
@@ -43,7 +45,8 @@ impl StackVec {
     /// # Safety
     ///
     /// Safe as long as `len` is less than `BIGINT_LIMBS`.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub unsafe fn set_len(&mut self, len: usize) {
         // Constant is `u16::MAX` for older Rustc versions.
         debug_assert!(len <= 0xffff);
@@ -52,19 +55,22 @@ impl StackVec {
     }
 
     /// The number of elements stored in the vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub const fn len(&self) -> usize {
         self.length as usize
     }
 
     /// If the vector is empty.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub const fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
     /// The number of items the vector can hold.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub const fn capacity(&self) -> usize {
         bigint::BIGINT_LIMBS
     }
@@ -74,7 +80,8 @@ impl StackVec {
     /// # Safety
     ///
     /// Safe if `self.len() < self.capacity()`.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub unsafe fn push_unchecked(&mut self, value: bigint::Limb) {
         debug_assert!(self.len() < self.capacity());
         // SAFETY: safe, capacity is less than the current size.
@@ -85,7 +92,8 @@ impl StackVec {
     }
 
     /// Append an item to the vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_push(&mut self, value: bigint::Limb) -> Option<()> {
         if self.len() < self.capacity() {
             // SAFETY: safe, capacity is less than the current size.
@@ -101,7 +109,8 @@ impl StackVec {
     /// # Safety
     ///
     /// Safe if `self.len() > 0`.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub unsafe fn pop_unchecked(&mut self) -> bigint::Limb {
         debug_assert!(!self.is_empty());
         // SAFETY: safe if `self.length > 0`.
@@ -111,7 +120,8 @@ impl StackVec {
     }
 
     /// Remove an item from the end of the vector and return it, or None if empty.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn pop(&mut self) -> Option<bigint::Limb> {
         if self.is_empty() {
             None
@@ -126,7 +136,8 @@ impl StackVec {
     /// # Safety
     ///
     /// Safe if `self.len() + slc.len() <= self.capacity()`.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub unsafe fn extend_unchecked(&mut self, slc: &[bigint::Limb]) {
         let index = self.len();
         let new_len = index + slc.len();
@@ -141,7 +152,8 @@ impl StackVec {
     }
 
     /// Copy elements from a slice and append them to the vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_extend(&mut self, slc: &[bigint::Limb]) -> Option<()> {
         if self.len() + slc.len() <= self.capacity() {
             // SAFETY: safe, since `self.len() + slc.len() <= self.capacity()`.
@@ -157,6 +169,7 @@ impl StackVec {
     /// # Safety
     ///
     /// Safe as long as `len <= self.capacity()`.
+    #[cfg_attr(not(feature = "compact"), inline(always))]
     unsafe fn truncate_unchecked(&mut self, len: usize) {
         debug_assert!(len <= self.capacity());
         self.length = len as u16;
@@ -167,7 +180,8 @@ impl StackVec {
     /// # Safety
     ///
     /// Safe as long as `len <= self.capacity()`.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub unsafe fn resize_unchecked(&mut self, len: usize, value: bigint::Limb) {
         debug_assert!(len <= self.capacity());
         let old_len = self.len();
@@ -195,7 +209,8 @@ impl StackVec {
     ///
     /// If the new length is smaller than the current length, truncate
     /// the input. If it's larger, then append elements to the buffer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_resize(&mut self, len: usize, value: bigint::Limb) -> Option<()> {
         if len > self.capacity() {
             None
@@ -225,32 +240,37 @@ impl StackVec {
     // MATH
 
     /// Normalize the integer, so any leading zero values are removed.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn normalize(&mut self) {
         bigint::normalize(self)
     }
 
     /// Get if the big integer is normalized.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn is_normalized(&self) -> bool {
         bigint::is_normalized(self)
     }
 
     /// AddAssign small integer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn add_small(&mut self, y: bigint::Limb) -> Option<()> {
         bigint::small_add(self, y)
     }
 
     /// MulAssign small integer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn mul_small(&mut self, y: bigint::Limb) -> Option<()> {
         bigint::small_mul(self, y)
     }
 }
 
 impl PartialEq for StackVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     #[allow(clippy::op_ref)]
     fn eq(&self, other: &Self) -> bool {
         use core::ops::Deref;
@@ -262,14 +282,16 @@ impl Eq for StackVec {
 }
 
 impl cmp::PartialOrd for StackVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
 impl cmp::Ord for StackVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn cmp(&self, other: &Self) -> cmp::Ordering {
         bigint::compare(self, other)
     }
@@ -277,7 +299,8 @@ impl cmp::Ord for StackVec {
 
 impl ops::Deref for StackVec {
     type Target = [bigint::Limb];
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn deref(&self) -> &[bigint::Limb] {
         // SAFETY: safe since `self.data[..self.len()]` must be initialized
         // and `self.len() <= self.capacity()`.
@@ -289,7 +312,8 @@ impl ops::Deref for StackVec {
 }
 
 impl ops::DerefMut for StackVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn deref_mut(&mut self) -> &mut [bigint::Limb] {
         // SAFETY: safe since `self.data[..self.len()]` must be initialized
         // and `self.len() <= self.capacity()`.
@@ -301,7 +325,8 @@ impl ops::DerefMut for StackVec {
 }
 
 impl ops::MulAssign<&[bigint::Limb]> for StackVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn mul_assign(&mut self, rhs: &[bigint::Limb]) {
         bigint::large_mul(self, rhs).unwrap();
     }

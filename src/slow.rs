@@ -32,7 +32,8 @@ use core::cmp;
 /// any value before or equal to `16777217.0` must be rounded down
 /// to `16777216.0`. These near-halfway conversions therefore may require
 /// a large number of digits to unambiguously determine how to round.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn slow<'a, F, Iter1, Iter2>(
     num: Number,
     fp: ExtendedFloat,
@@ -66,6 +67,7 @@ where
 }
 
 /// Generate the significant digits with a positive exponent relative to mantissa.
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn positive_digit_comp<F: Float>(mut bigmant: Bigint, exponent: i32) -> ExtendedFloat {
     // Simple, we just need to multiply by the power of the radix.
     // Now, we can calculate the mantissa and the exponent from this.
@@ -113,6 +115,7 @@ pub fn positive_digit_comp<F: Float>(mut bigmant: Bigint, exponent: i32) -> Exte
 /// This allows us to compare both floats using integers efficiently
 /// without any loss of precision.
 #[allow(clippy::comparison_chain)]
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn negative_digit_comp<F: Float>(
     bigmant: Bigint,
     mut fp: ExtendedFloat,
@@ -262,6 +265,7 @@ macro_rules! round_up_nonzero {
 ///
 /// Returns the parsed mantissa and the number of digits in the mantissa.
 /// The max digits is the maximum number of digits plus one.
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn parse_mantissa<'a, Iter1, Iter2>(
     mut integer: Iter1,
     mut fraction: Iter2,
@@ -363,7 +367,8 @@ where
 
 /// Calculate the scientific exponent from a `Number` value.
 /// Any other attempts would require slowdowns for faster algorithms.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn scientific_exponent(num: &Number) -> i32 {
     // Use power reduction to make this faster.
     let mut mantissa = num.mantissa;
@@ -384,7 +389,8 @@ pub fn scientific_exponent(num: &Number) -> i32 {
 }
 
 /// Calculate `b` from a a representation of `b` as a float.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn b<F: Float>(float: F) -> ExtendedFloat {
     ExtendedFloat {
         mant: float.mantissa(),
@@ -393,7 +399,8 @@ pub fn b<F: Float>(float: F) -> ExtendedFloat {
 }
 
 /// Calculate `b+h` from a a representation of `b` as a float.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn bh<F: Float>(float: F) -> ExtendedFloat {
     let fp = b(float);
     ExtendedFloat {

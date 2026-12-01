@@ -80,7 +80,8 @@ impl Bigint {
     }
 
     /// Multiply and assign as if by exponentiation by a power.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn pow(&mut self, base: u32, exp: u32) -> Option<()> {
         debug_assert!(base == 2 || base == 5 || base == 10);
         if base % 5 == 0 {
@@ -93,13 +94,15 @@ impl Bigint {
     }
 
     /// Calculate the bit-length of the big-integer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn bit_length(&self) -> u32 {
         bit_length(&self.data)
     }
 }
 
 impl ops::MulAssign<&Bigint> for Bigint {
+    #[cfg_attr(not(feature = "compact"), inline(always))]
     fn mul_assign(&mut self, rhs: &Bigint) {
         self.data *= &rhs.data;
     }
@@ -115,7 +118,8 @@ pub struct ReverseView<'a, T: 'a> {
 impl<'a, T> ops::Index<usize> for ReverseView<'a, T> {
     type Output = T;
 
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn index(&self, index: usize) -> &T {
         let len = self.inner.len();
         &(*self.inner)[len - index - 1]
@@ -123,7 +127,8 @@ impl<'a, T> ops::Index<usize> for ReverseView<'a, T> {
 }
 
 /// Create a reverse view of the vector for indexing.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn rview(x: &[Limb]) -> ReverseView<'_, Limb> {
     ReverseView {
         inner: x,
@@ -134,7 +139,8 @@ pub fn rview(x: &[Limb]) -> ReverseView<'_, Limb> {
 // -------
 
 /// Compare `x` to `y`, in little-endian order.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn compare(x: &[Limb], y: &[Limb]) -> cmp::Ordering {
     match x.len().cmp(&y.len()) {
         cmp::Ordering::Equal => {
@@ -156,7 +162,8 @@ pub fn compare(x: &[Limb], y: &[Limb]) -> cmp::Ordering {
 // ---------
 
 /// Normalize the integer, so any leading zero values are removed.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn normalize(x: &mut VecType) {
     // We don't care if this wraps: the index is bounds-checked.
     while let Some(&value) = x.get(x.len().wrapping_sub(1)) {
@@ -169,7 +176,8 @@ pub fn normalize(x: &mut VecType) {
 }
 
 /// Get if the big integer is normalized.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 #[allow(clippy::match_like_matches_macro)]
 pub fn is_normalized(x: &[Limb]) -> bool {
     // We don't care if this wraps: the index is bounds-checked.
@@ -206,7 +214,8 @@ pub fn from_u64(x: u64) -> VecType {
 /// # Safety
 ///
 /// Safe as long as `rindex <= x.len()`.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn nonzero(x: &[Limb], rindex: usize) -> bool {
     debug_assert!(rindex <= x.len());
 
@@ -218,13 +227,15 @@ pub fn nonzero(x: &[Limb], rindex: usize) -> bool {
 // These return the high X bits and if the bits were truncated.
 
 /// Shift 32-bit integer to high 64-bits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn u32_to_hi64_1(r0: u32) -> (u64, bool) {
     u64_to_hi64_1(r0 as u64)
 }
 
 /// Shift 2 32-bit integers to high 64-bits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn u32_to_hi64_2(r0: u32, r1: u32) -> (u64, bool) {
     let r0 = (r0 as u64) << 32;
     let r1 = r1 as u64;
@@ -232,7 +243,8 @@ pub fn u32_to_hi64_2(r0: u32, r1: u32) -> (u64, bool) {
 }
 
 /// Shift 3 32-bit integers to high 64-bits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn u32_to_hi64_3(r0: u32, r1: u32, r2: u32) -> (u64, bool) {
     let r0 = r0 as u64;
     let r1 = (r1 as u64) << 32;
@@ -241,14 +253,16 @@ pub fn u32_to_hi64_3(r0: u32, r1: u32, r2: u32) -> (u64, bool) {
 }
 
 /// Shift 64-bit integer to high 64-bits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn u64_to_hi64_1(r0: u64) -> (u64, bool) {
     let ls = r0.leading_zeros();
     (r0 << ls, false)
 }
 
 /// Shift 2 64-bit integers to high 64-bits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn u64_to_hi64_2(r0: u64, r1: u64) -> (u64, bool) {
     let ls = r0.leading_zeros();
     let rs = 64 - ls;
@@ -370,6 +384,7 @@ pub fn hi64(x: &[Limb]) -> (u64, bool) {
 /// Furthermore, using sufficiently big large powers is also crucial for
 /// performance. This is a tradeoff of binary size and performance, and
 /// using a single value at ~`5^(5 * max_exp)` seems optimal.
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn pow(x: &mut VecType, mut exp: u32) -> Option<()> {
     // Minimize the number of iterations for large exponents: just
     // do a few steps with a large powers.
@@ -426,7 +441,8 @@ pub fn scalar_mul(x: Limb, y: Limb, carry: Limb) -> (Limb, Limb) {
 // -----
 
 /// Add small integer to bigint starting from offset.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn small_add_from(x: &mut VecType, y: Limb, start: usize) -> Option<()> {
     let mut index = start;
     let mut carry = y;
@@ -450,7 +466,8 @@ pub fn small_add(x: &mut VecType, y: Limb) -> Option<()> {
 }
 
 /// Multiply bigint by small integer.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn small_mul(x: &mut VecType, y: Limb) -> Option<()> {
     let mut carry = 0;
     for xi in x.iter_mut() {
@@ -469,6 +486,7 @@ pub fn small_mul(x: &mut VecType, y: Limb) -> Option<()> {
 // -----
 
 /// Add bigint to bigint starting from offset.
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn large_add_from(x: &mut VecType, y: &[Limb], start: usize) -> Option<()> {
     // The effective x buffer is from `xstart..x.len()`, so we need to treat
     // that as the current range. If the effective y buffer is longer, need
@@ -574,6 +592,7 @@ pub fn large_add(x: &mut VecType, y: &[Limb]) -> Option<()> {
 /// ```
 ///
 /// In short, Karatsuba multiplication is never worthwhile for out use-case.
+#[cfg_attr(not(feature = "compact"), inline(always))]
 pub fn long_mul(x: &[Limb], y: &[Limb]) -> Option<VecType> {
     // Using the immutable value, multiply by all the scalars in y, using
     // the algorithm defined above. Use a single buffer to avoid
@@ -615,7 +634,8 @@ pub fn large_mul(x: &mut VecType, y: &[Limb]) -> Option<()> {
 // -----
 
 /// Shift-left `n` bits inside a buffer.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn shl_bits(x: &mut VecType, n: usize) -> Option<()> {
     debug_assert!(n != 0);
 
@@ -645,7 +665,8 @@ pub fn shl_bits(x: &mut VecType, n: usize) -> Option<()> {
 }
 
 /// Shift-left `n` limbs inside a buffer.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn shl_limbs(x: &mut VecType, n: usize) -> Option<()> {
     debug_assert!(n != 0);
     if n + x.len() > x.capacity() {
@@ -669,7 +690,8 @@ pub fn shl_limbs(x: &mut VecType, n: usize) -> Option<()> {
 }
 
 /// Shift-left buffer by n bits.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn shl(x: &mut VecType, n: usize) -> Option<()> {
     let rem = n % LIMB_BITS;
     let div = n / LIMB_BITS;
@@ -683,7 +705,8 @@ pub fn shl(x: &mut VecType, n: usize) -> Option<()> {
 }
 
 /// Get number of leading zero bits in the storage.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn leading_zeros(x: &[Limb]) -> u32 {
     let length = x.len();
     // wrapping_sub is fine, since it'll just return None.
@@ -695,7 +718,8 @@ pub fn leading_zeros(x: &[Limb]) -> u32 {
 }
 
 /// Calculate the bit-length of the big-integer.
-#[inline]
+#[cfg_attr(not(feature = "compact"), inline(always))]
+#[cfg_attr(feature = "compact", inline)]
 pub fn bit_length(x: &[Limb]) -> u32 {
     let nlz = leading_zeros(x);
     LIMB_BITS as u32 * x.len() as u32 - nlz

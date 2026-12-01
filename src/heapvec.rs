@@ -20,7 +20,8 @@ pub struct HeapVec {
 #[allow(clippy::new_without_default)]
 impl HeapVec {
     /// Construct an empty vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn new() -> Self {
         Self {
             data: Vec::with_capacity(bigint::BIGINT_LIMBS),
@@ -28,7 +29,8 @@ impl HeapVec {
     }
 
     /// Construct a vector from an existing slice.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_from(x: &[bigint::Limb]) -> Option<Self> {
         let mut vec = Self::new();
         vec.try_extend(x)?;
@@ -44,45 +46,52 @@ impl HeapVec {
     /// # Safety
     ///
     /// Safe as long as `len` is less than `self.capacity()` and has been initialized.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub unsafe fn set_len(&mut self, len: usize) {
         debug_assert!(len <= bigint::BIGINT_LIMBS);
         unsafe { self.data.set_len(len) };
     }
 
     /// The number of elements stored in the vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn len(&self) -> usize {
         self.data.len()
     }
 
     /// If the vector is empty.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
     /// The number of items the vector can hold.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn capacity(&self) -> usize {
         self.data.capacity()
     }
 
     /// Append an item to the vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_push(&mut self, value: bigint::Limb) -> Option<()> {
         self.data.push(value);
         Some(())
     }
 
     /// Remove an item from the end of the vector and return it, or None if empty.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn pop(&mut self) -> Option<bigint::Limb> {
         self.data.pop()
     }
 
     /// Copy elements from a slice and append them to the vector.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_extend(&mut self, slc: &[bigint::Limb]) -> Option<()> {
         self.data.extend_from_slice(slc);
         Some(())
@@ -92,7 +101,8 @@ impl HeapVec {
     ///
     /// If the new length is smaller than the current length, truncate
     /// the input. If it's larger, then append elements to the buffer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn try_resize(&mut self, len: usize, value: bigint::Limb) -> Option<()> {
         self.data.resize(len, value);
         Some(())
@@ -117,32 +127,37 @@ impl HeapVec {
     // MATH
 
     /// Normalize the integer, so any leading zero values are removed.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn normalize(&mut self) {
         bigint::normalize(self)
     }
 
     /// Get if the big integer is normalized.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn is_normalized(&self) -> bool {
         bigint::is_normalized(self)
     }
 
     /// AddAssign small integer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn add_small(&mut self, y: bigint::Limb) -> Option<()> {
         bigint::small_add(self, y)
     }
 
     /// MulAssign small integer.
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     pub fn mul_small(&mut self, y: bigint::Limb) -> Option<()> {
         bigint::small_mul(self, y)
     }
 }
 
 impl PartialEq for HeapVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     #[allow(clippy::op_ref)]
     fn eq(&self, other: &Self) -> bool {
         use core::ops::Deref;
@@ -154,14 +169,16 @@ impl Eq for HeapVec {
 }
 
 impl cmp::PartialOrd for HeapVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
 impl cmp::Ord for HeapVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn cmp(&self, other: &Self) -> cmp::Ordering {
         bigint::compare(self, other)
     }
@@ -169,21 +186,24 @@ impl cmp::Ord for HeapVec {
 
 impl ops::Deref for HeapVec {
     type Target = [bigint::Limb];
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn deref(&self) -> &[bigint::Limb] {
         &self.data
     }
 }
 
 impl ops::DerefMut for HeapVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn deref_mut(&mut self) -> &mut [bigint::Limb] {
         &mut self.data
     }
 }
 
 impl ops::MulAssign<&[bigint::Limb]> for HeapVec {
-    #[inline]
+    #[cfg_attr(not(feature = "compact"), inline(always))]
+    #[cfg_attr(feature = "compact", inline)]
     fn mul_assign(&mut self, rhs: &[bigint::Limb]) {
         bigint::large_mul(self, rhs).unwrap();
     }
